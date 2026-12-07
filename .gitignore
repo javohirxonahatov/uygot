@@ -1,0 +1,16 @@
+# Qurish oraliq fayllari
+build/
+
+# Imzo kaliti — HECH QACHON yuklanmasin.
+# build.sh kaliti bo'lmasa o'zi yangisini yaratadi.
+keystore/
+*.jks
+*.keystore
+
+# apksigner'ning v4 imzo fayli (APK bilan birga kerak emas)
+*.idsig
+
+# Tizim axlati
+Thumbs.db
+desktop.ini
+.DS_Store

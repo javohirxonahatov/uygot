@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uyg\'ot</string>
+    <string name="edit_title">Signal</string>
+    <string name="capture_title">Namuna rasmlar</string>
+    <string name="chan_ring_name">Signal</string>
+    <string name="chan_ring_desc">Vazifali uyg\'otuvchi signal</string>
+</resources>
