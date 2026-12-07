@@ -1,171 +1,198 @@
-# Uyg'ot — vazifali uyg'otuvchi signal
+# Uyg'ot — an alarm clock you cannot silence until you get up
 
-Eng chuqur uyqudan ham uyg'otish uchun mo'ljallangan Android signal ilovasi.
-Ovoz **vazifa bajarilmaguncha** o'chmaydi: ertalabki ish joyini (rakovina,
-xojatxona, muzlatgich…) ilova ichidagi kameraga ko'rsatish kerak.
+[![tests](https://github.com/javohirxonahatov/uygot/actions/workflows/build.yml/badge.svg)](https://github.com/javohirxonahatov/uygot/actions/workflows/build.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-APK: `dist/Uygot.apk` — paket `uz.uygot.alarm`, Android 8.0 (API 26) va undan
-yuqorisi.
+*O'zbekcha hujjat: **[README.uz.md](README.uz.md)***
+
+An Android alarm clock built for people who switch alarms off in their sleep.
+The sound does not stop when you tap something. It stops when you **point the
+camera at a place you registered in advance** — your sink, a shelf inside the
+fridge, the bathroom mirror — which means you have to physically get out of bed
+and walk there.
+
+Everything runs on the device. No network, no Play Services, no AndroidX, no
+machine-learning runtime, **no third-party dependencies of any kind**. The
+signed APK is **67 KB**.
+
+> **Download:** [latest release](https://github.com/javohirxonahatov/uygot/releases/latest)
+> · package `uz.uygot.alarm` · Android 8.0 (API 26)+
+>
+> The app's interface is in **Uzbek**. English and Russian are planned.
 
 ---
 
-## Qanday ishlaydi
+## How it works
 
-**Sozlash (kechqurun, bir marta).** Signal yaratasiz, unga 1–3 ta vazifa
-qo'shasiz va har bir vazifa uchun o'sha joyning **3 ta namuna rasmini**
-olasiz — har safar biroz boshqa burchakdan.
+**Setup, once, the evening before.** Create an alarm, attach 1–3 missions to
+it, and for each mission take **three reference shots** of the place, each from
+a slightly different angle.
 
-**Ertalab.** Signal yonadi, ekran o'zi ochiladi, kamera darhol ishga tushadi.
-Telefonni o'sha joyga qaratasiz. Ekranda "Mos kelishi: 0…100%" ko'rsatkichi
-jonli o'zgaradi. Ko'rsatkich chegaradan oshib **0,9 soniya ushlab turilsa**,
-vazifa bajarilgan hisoblanadi. Vazifalar ko'p bo'lsa — keyingisiga o'tadi.
-Oxirgisi bajarilganda ovoz o'chadi.
+**In the morning.** The alarm fires, the screen turns itself on over the
+lockscreen, and the camera starts immediately. You point the phone at the
+place. A live *match* percentage moves on screen. Once it stays above the
+threshold for **0.9 seconds**, that mission is done and the next one begins.
+When the last one is done, the sound stops.
 
-## Tanish qanday amalga oshiriladi
+## The matching
 
-Hech qanday tashqi kutubxona yoki internet yo'q — hammasi telefon ichida.
-Har bir kadrdan uch xil "barmoq izi" olinadi:
+Each camera frame is reduced to three descriptors:
 
-| Belgi | O'lcham | Nima beradi |
+| Descriptor | Size | What it captures |
 |---|---|---|
-| Yorug'lik panjarasi | 32×32 | joyning umumiy shakli |
-| Qirra kuchi panjarasi | 16×16 | yorug'likka bog'liq bo'lmagan tuzilma |
-| Rang panjaralari (U, V) | 8×8 ×2 | joyni rangi bo'yicha ajratadi |
+| Luminance grid | 32×32 | the overall shape of the place |
+| Gradient-magnitude grid | 16×16 | structure, independent of lighting |
+| Chroma grids (U, V) | 8×8 ×2 | separates places by colour |
 
-Taqqoslashda **Pirson korrelyatsiyasi** ishlatiladi. U kadrning o'rtacha
-yorug'ligi va kontrastini hisobdan chiqaradi — shuning uchun kechqurun
-chiroq yorug'ida olingan namuna ertalabki tabiiy yorug'likda ham tanilaveradi.
-Qo'l qaltirashi va kadrning siljishini qoplash uchun −3…+3 katak oralig'ida
-eng mos siljish qidiriladi.
+Frames are compared with **Pearson correlation**, which removes each frame's
+mean and contrast. That is the reason a reference captured under a lightbulb at
+night still matches the same corner in grey daylight. To absorb hand shake and
+framing differences, the best alignment is searched over a ±3-cell shift, and
+each mission keeps three references — the score is the best of them.
 
-Sun'iy sinovda (`tools/MatchTest.java`, 720 ta urinish — yorug'lik 0,55×…1,55×
-o'zgargan, kadr ±20 piksel siljigan, shovqin va xiralik qo'shilgan):
+The whole matcher is one dependency-free file,
+[`Descriptor.java`](src/uz/uygot/alarm/Descriptor.java), about 300 lines.
+
+### Benchmark
+
+[`tools/MatchTest.java`](tools/MatchTest.java) generates 120 synthetic scenes,
+registers three references for each, then probes them under morning-like
+distortion: lighting gain 0.55×–1.55×, brightness offset, ±20 px translation,
+Gaussian noise and blur. 720 same-place and 717 different-place trials:
 
 ```
-Bir xil joy  : o'rtacha 0.953   eng past 0.510
-Boshqa joy   : o'rtacha 0.202   eng yuqori 0.753
-Chegara 0.62 : noto'g'ri rad etish 1.1%,  noto'g'ri qabul 0.3%
+Same place      : mean 0.953   worst 0.510
+Different place : mean 0.202   best  0.753
+Threshold 0.62  : false reject 1.1%,  false accept 0.3%
 ```
 
-## Ovozdan qochib bo'lmasligi uchun
+Both test harnesses run on a plain JVM — no emulator, no device:
 
-| Qochish yo'li | To'siq |
+```bash
+bash build.sh && bash tools/run-tests.sh
+```
+
+## Why you cannot escape it
+
+| Escape route | What stops it |
 |---|---|
-| Tovush tugmalari | bosilishi yutib yuboriladi; tizim tovushi har 0,8 soniyada eng yuqoriga qaytariladi |
-| "Orqaga" tugmasi | ishlamaydi |
-| "Home" tugmasi | ovoz **xizmat** ichida chalinadi, ilovaga bog'liq emas — to'xtamaydi; qo'riqchi ekranni qaytarib ochadi |
-| Ilovani ro'yxatdan surib tashlash | xizmat `START_REDELIVER_INTENT` bilan qayta tiklanadi |
-| Telefonni qulflash | signal oynasi qulf ustida ochiladi, ekran o'zi yonadi |
-| Qorong'i xona | kadr qorong'i bo'lsa chiroq avtomatik yonadi |
-| Kameraga barmoq bosish | tekis kadr rad etiladi (`isBlank`) |
+| Volume keys | key events are swallowed; the alarm stream is forced back to maximum every 0.8 s |
+| Back button | disabled |
+| Home button | the sound lives in a **foreground service**, not the activity, so it keeps playing; a watchdog brings the screen back |
+| Swiping the app away | the service restarts with `START_REDELIVER_INTENT` |
+| Locking the phone | the alarm screen shows over the lockscreen and turns the display on |
+| A dark room | the torch switches on by itself when frames are too dark |
+| Covering the lens | featureless frames are rejected (`isBlank`) |
 
-Ovoz ham ataylab yoqimsiz qilingan: ikki tovushli sirena + toq garmonikalar,
-9 Hz pulsatsiya; 45 soniyadan keyin ohangsiz ikkinchi tovush qo'shiladi,
-90 soniyadan keyin pulsatsiya tezlashadi. Ovoz fayldan emas, o'sha zahoti
-hisoblanadi — "ringtone topilmadi" degan holat bo'lmaydi.
+The sound itself is synthesised sample by sample with `AudioTrack` rather than
+loaded from a ringtone file, so there is no "ringtone missing" failure mode: a
+two-tone siren with odd harmonics and a 9 Hz tremolo, joined after 45 seconds
+by a detuned second voice, with the tremolo speeding up after 90 seconds.
 
-**To'xtata olmaydigan narsalar (halol ogohlantirish):** telefonni butunlay
-o'chirish, Sozlamalar → Ilovalar → *Majburan to'xtatish*, yoki ilovani
-o'chirib tashlash. Bularni hech qanday ilova bloklay olmaydi.
+**What it honestly cannot stop:** powering the phone off, Settings → Apps →
+*Force stop*, or uninstalling. No app can block those.
 
-## Zaxira chiqish
+## Not getting trapped
 
-Kamera buzilsa yoki joy tanilmay qolsa, ertalab qamalib qolmaslik uchun
-belgilangan vaqtdan keyin (standart: 15 daqiqa) **24 belgilik tasodifiy kodni
-qo'lda terish** imkoni ochiladi. Bu ham uyg'oqlikni talab qiladi, lekin ishonchli
-chiqish yo'li bo'lib qoladi. Tahrirlash oynasida uni **"Yo'q"** qilib
-o'chirib qo'yish mumkin — unda faqat kamera orqali chiqiladi.
+A false reject at 6 a.m. would leave someone under a siren they cannot turn
+off, so the design deliberately keeps an exit:
 
----
+- three reference shots per mission, not one;
+- three strictness levels, chosen per alarm;
+- the match percentage is shown live, so the failure is visible rather than mysterious;
+- a **rehearsal mode** — test a mission any time without an alarm running;
+- a **fallback**: after a configurable delay (15 min by default; can be turned
+  off) you can type a 24-character random code instead. Still requires being
+  awake, but it is a guaranteed way out.
 
-## O'rnatish
+## Install
 
-1. `dist/Uygot.apk` ni telefonga ko'chiring va oching.
-2. "Noma'lum manbalardan o'rnatish"ga ruxsat bering.
-3. Ilovani ochib, yuqorida chiqadigan **barcha ruxsat kartochkalarini** bosib
-   o'ting — ayniqsa:
-   - **Kamera** — vazifani tekshirish uchun shart;
-   - **Bildirishnomalar** va **to'liq ekranli signal** — qulflangan ekranda
-     signal oynasi o'zi ochilishi uchun;
-   - **Boshqa ilovalar ustida ko'rsatish** — signaldan qochib ketilganda
-     ekranni qaytarish uchun;
-   - **Batareya cheklovini olib tashlash** — ilova uxlatib qo'yilmasligi uchun.
-4. Xiaomi / Redmi / Realme / Oppo / Huawei qurilmalarida qo'shimcha ravishda
-   ilova sozlamalarida **"Avtomatik ishga tushish" (Autostart)** ni yoqing va
-   ilovani "qulflangan" (locked / protected) ro'yxatga qo'shing. Busiz tizim
-   signalni o'ldirib qo'yishi mumkin.
+1. Download `Uygot.apk` from the [latest release](https://github.com/javohirxonahatov/uygot/releases/latest).
+2. Allow installation from unknown sources.
+3. Open the app and work through **every permission card** it shows: camera,
+   notifications, full-screen intent, display-over-other-apps, and the battery
+   optimisation exemption. Each one is explained in place.
+4. On Xiaomi / Redmi / Realme / Oppo / Huawei, also enable **Autostart** and
+   mark the app as protected/locked, or the system will kill the alarm.
 
-## Birinchi marta ishlatish tartibi
+### First run
 
-1. **+ Yangi signal** → vaqtni tanlang, kunlarni belgilang.
-2. **+ Vazifa qo'shish** → tayyor ro'yxatdan tanlang yoki o'zingiz yozing.
-3. Kamera ochiladi → o'sha joyga qaratib **3 ta namuna** oling.
-4. Har bir vazifa yonidagi **"Sinash"** tugmasini bosing va ko'rsatkich
-   yashil bo'lishiga ishonch hosil qiling. *Bu qadamni o'tkazib yubormang.*
-5. **"Hozir sinab ko'rish"** bilan butun signalni bir marta tekshirib ko'ring.
-6. **Saqlash**.
+Create an alarm → add a mission → take three reference shots → press
+**"Sinash"** (rehearse) and confirm the indicator turns green → press
+**"Hozir sinab ko'rish"** (fire it now) once → save.
 
-### Maslahatlar
+Do not skip the rehearsal. Take references in lighting close to what the
+morning actually looks like, and choose a place with structure — a sink with
+the mirror above it, the shelves inside a fridge. A blank white wall will not
+work.
 
-- Namunani **ertalab qanday yorug'lik bo'lsa, shunga yaqin** sharoitda oling.
-  Qorong'i bo'lsa — chiroqni yoqib oling, ertalab ham o'zi yonadi.
-- Joyda **o'zgarmaydigan narsa** bo'lsin: rakovina va uning ustidagi oyna,
-  muzlatgich ichidagi javonlar. Faqat oq devorni tanlamang — tuzilma kerak.
-- Tanimayapti? **"Yumshoq"** qattiqlikka o'ting yoki namunalarni qayta oling.
-- Juda oson o'chyaptimi? **"Qattiq"** ga o'ting.
-
----
-
-## Loyiha tuzilishi
+## Project layout
 
 ```
 AndroidManifest.xml
-build.sh                     Gradle'siz qurish (aapt2 → javac → d8 → apksigner)
-res/                         ranglar, uslublar, belgilar (layout XML yo'q)
+build.sh                    Gradle-free build: aapt2 -> javac -> d8 -> apksigner
+res/                        colours, styles, icons (no layout XML — views are built in code)
 src/uz/uygot/alarm/
-  App.java                   bildirishnoma kanali
-  Alarm.java  Mission.java   ma'lumot modeli
-  Store.java                 saqlash (SharedPreferences + JSON)
-  Scheduler.java             AlarmManager.setAlarmClock
-  AlarmReceiver.java         signal vaqti kelganda
-  BootReceiver.java          o'chib-yonganda tiklash
-  AlarmService.java          ovoz, tebranish, qo'riqchi
-  Siren.java                 to'lqin shaklini hisoblab chaladi
-  Descriptor.java            kadr barmoq izi va taqqoslash
-  CameraMatcher.java         Camera2 + kadr tahlili
-  AspectTextureView.java     nisbatni saqlovchi ko'rinish
-  RingActivity.java          signal ekrani
-  MainActivity.java          ro'yxat va ruxsatlar
-  EditActivity.java          tahrirlash
-  CaptureActivity.java       namuna olish / sinash
-  Ui.java                    ko'rinish yordamchilari
+  Descriptor.java           frame fingerprint + matching          <- the interesting part
+  CameraMatcher.java        Camera2 capture and frame analysis
+  AspectTextureView.java    aspect-preserving preview surface
+  Siren.java                synthesises the alarm waveform
+  AlarmService.java         sound, vibration, wake lock, watchdog
+  Scheduler.java            AlarmManager.setAlarmClock
+  AlarmReceiver.java  BootReceiver.java
+  RingActivity.java         the alarm screen
+  MainActivity.java  EditActivity.java  CaptureActivity.java
+  Alarm.java  Mission.java  Store.java  App.java  Ui.java
 tools/
-  MatchTest.java             taqqoslash sinovi (JVM)
-  SchedTest.java             jadval sinovi (JVM)
-  make_icons.py  add_dex.py
+  MatchTest.java            matcher benchmark (JVM)
+  SchedTest.java            scheduling tests (JVM)
+  add_dex.py  make_icons.py
 ```
 
-## Qayta qurish
+## Building from source
 
 ```bash
-bash build.sh          # -> dist/Uygot.apk
+bash build.sh               # -> dist/Uygot.apk
 bash tools/run-tests.sh
 ```
 
-**Talablar:** JDK 17, `android.jar` (API 35), build-tools r35 va **Python 3**
-(`tools/add_dex.py` uchun). Yo'llar `build.sh` ning boshida ko'rsatilgan —
-boshqa mashinada `SDK` o'zgaruvchisini o'zgartiring. Python boshqa joyda
-bo'lsa: `PYTHON=/path/to/python bash build.sh`.
+Needs a JDK 17, an `android.jar` (API 33+), Android build-tools, and Python 3.
+The script finds them in this order:
 
-### Imzo kaliti haqida
+1. `ANDROID_HOME` / `ANDROID_SDK_ROOT` — a normal Android SDK;
+2. `UYGOT_SDK` — a hand-assembled toolchain (just `android.jar` plus a
+   build-tools directory);
+3. `JAVA_HOME`, or `javac` on `PATH`.
 
-`keystore/` papkasi `.gitignore` da — **imzo kaliti bu repozitoriyda yo'q**.
-Klon qilib `build.sh` ni ishga tushirsangiz, u sizga *yangi* kalit yaratadi.
-Shuning uchun:
+```bash
+ANDROID_HOME=~/Android/Sdk bash build.sh
+PYTHON=/usr/bin/python3 bash build.sh
+```
 
-- o'zingiz qurgan APK `dist/Uygot.apk` dagi tayyor APK ustidan o'rnatilmaydi —
-  avval eskisini o'chirish kerak;
-- o'z kalitingizni yaratgach, uni **saqlab qo'ying**: keyingi versiyalarni
-  shu kalit bilan imzolamasangiz, yangilanish o'rnatilmaydi.
+There is no Gradle and no Android Studio in the loop. That was not a stylistic
+choice — the app was written on a machine that had only a JRE 8 and could not
+run Android Studio, so the build drives `aapt2`, `javac`, `d8`, `zipalign` and
+`apksigner` directly. If that is the part you came for, it is all in
+[`build.sh`](build.sh).
 
-Parolni `UYGOT_KS_PASS` muhit o'zgaruvchisi bilan berish mumkin.
+### Signing key
+
+`keystore/` is gitignored — **the signing key is not in this repository.**
+`build.sh` generates a fresh one on first run, which means an APK you build
+cannot be installed over the one from the releases page; uninstall first. Keep
+whatever key you generate, or your own future updates will not install either.
+The password can be supplied with `UYGOT_KS_PASS`.
+
+## Status and limitations
+
+- Built and verified on the author's own device. It has not been tested across
+  a range of phones, and OEM power management differs widely.
+- The matcher is validated against **synthetic** scenes. A benchmark over real
+  photographs of real places at different hours is the next thing it needs.
+- Uzbek-only interface.
+- Written with heavy use of [Claude Code](https://claude.com/claude-code); the
+  commits carry a `Co-Authored-By: Claude` trailer rather than hiding it.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
