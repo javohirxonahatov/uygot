@@ -20,6 +20,17 @@ signed APK is **67 KB**.
 >
 > The app's interface is in **Uzbek**. English and Russian are planned.
 
+<p align="center">
+  <img src="docs/screenshots/01-alarms.png" width="270" alt="Alarm list with a 07:00 weekday alarm and one mission">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/02-edit.png" width="270" alt="Editing an alarm: repeat days, mission with reference shots, strictness, fallback delay">
+</p>
+
+<p align="center">
+  <sub>The alarm list, and an alarm being edited — repeat days, a mission with its
+  three reference shots taken, match strictness, and the fallback delay.</sub>
+</p>
+
 ---
 
 ## How it works

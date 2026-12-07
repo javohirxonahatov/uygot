@@ -7,6 +7,17 @@ xojatxona, muzlatgich…) ilova ichidagi kameraga ko'rsatish kerak.
 APK: `dist/Uygot.apk` — paket `uz.uygot.alarm`, Android 8.0 (API 26) va undan
 yuqorisi.
 
+<p align="center">
+  <img src="docs/screenshots/01-alarms.png" width="270" alt="Signallar ro'yxati">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/02-edit.png" width="270" alt="Signalni tahrirlash oynasi">
+</p>
+
+<p align="center">
+  <sub>Signallar ro'yxati va tahrirlash oynasi — takrorlash kunlari, namunasi
+  olingan vazifa, tanish qattiqligi va zaxira chiqish muddati.</sub>
+</p>
+
 ---
 
 ## Qanday ishlaydi
