@@ -21,14 +21,18 @@ signed APK is **67 KB**.
 > The app's interface is in **Uzbek**. English and Russian are planned.
 
 <p align="center">
-  <img src="docs/screenshots/01-alarms.png" width="270" alt="Alarm list with a 07:00 weekday alarm and one mission">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/02-edit.png" width="270" alt="Editing an alarm: repeat days, mission with reference shots, strictness, fallback delay">
+  <img src="docs/screenshots/01-ring.png" width="245" alt="The alarm screen: mission kompyuter, live camera, match 88%, bar green">
+  &nbsp;
+  <img src="docs/screenshots/02-alarms.png" width="245" alt="Alarm list with a 07:00 weekday alarm">
+  &nbsp;
+  <img src="docs/screenshots/03-edit.png" width="245" alt="Editing an alarm: repeat days, mission, strictness, fallback delay">
 </p>
 
 <p align="center">
-  <sub>The alarm list, and an alarm being edited — repeat days, a mission with its
-  three reference shots taken, match strictness, and the fallback delay.</sub>
+  <sub><b>Left:</b> the alarm screen — mission <i>kompyuter</i>, the live match at 88%,
+  the bar green. The siren stops only once this holds above the threshold for 0.9 s.<br>
+  <b>Middle:</b> the alarm list. <b>Right:</b> editing an alarm — repeat days, its
+  mission with three reference shots taken, match strictness, fallback delay.</sub>
 </p>
 
 ---

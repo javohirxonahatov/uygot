@@ -8,14 +8,18 @@ APK: `dist/Uygot.apk` — paket `uz.uygot.alarm`, Android 8.0 (API 26) va undan
 yuqorisi.
 
 <p align="center">
-  <img src="docs/screenshots/01-alarms.png" width="270" alt="Signallar ro'yxati">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/02-edit.png" width="270" alt="Signalni tahrirlash oynasi">
+  <img src="docs/screenshots/01-ring.png" width="245" alt="Signal ekrani: vazifa kompyuter, mos kelishi 88%">
+  &nbsp;
+  <img src="docs/screenshots/02-alarms.png" width="245" alt="Signallar ro'yxati">
+  &nbsp;
+  <img src="docs/screenshots/03-edit.png" width="245" alt="Signalni tahrirlash oynasi">
 </p>
 
 <p align="center">
-  <sub>Signallar ro'yxati va tahrirlash oynasi — takrorlash kunlari, namunasi
-  olingan vazifa, tanish qattiqligi va zaxira chiqish muddati.</sub>
+  <sub><b>Chapda:</b> signal ekrani — vazifa <i>kompyuter</i>, mos kelishi 88%, chiziq
+  yashil. Ovoz shu holat 0,9 soniya ushlab turilgandagina o'chadi.<br>
+  <b>O'rtada:</b> signallar ro'yxati. <b>O'ngda:</b> tahrirlash — takrorlash kunlari,
+  namunasi olingan vazifa, tanish qattiqligi, zaxira chiqish muddati.</sub>
 </p>
 
 ---
